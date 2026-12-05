@@ -412,7 +412,7 @@ ol.cues{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 
 <script>
 "use strict";
-const APP_VER='2026.11.08-1841';
+const APP_VER='2026.12.06-0741';
 const SB_URL='https://xteryrewqvzqazcnybob.supabase.co';
 const SB_KEY='sb_publishable_S8R-CFdnR62VIY7x8t9vAA_lBdFPXNK';
 
@@ -1215,6 +1215,7 @@ function playAlert(){endWav=endWav||makeWav([[880,0,.22,.7],[880,.3,.22,.7],[132
   setSession('transient');let ok=false;try{if(alertEl){alertEl.src=endWav;alertEl.currentTime=0;const p=alertEl.play();ok=true;p&&p.catch(()=>webBeepEnd())}}catch(e){}if(!ok)webBeepEnd();setTimeout(()=>setSession('auto'),2000)}
 /* 음성: 횟수 불러주기 */
 const voice=()=>({on:false,tempo:3,...(lsGet('gn_voice')||{})});
+const LEAD=5; // 버튼을 누른 뒤 자세를 잡을 때까지 걸리는 시간(초). 이 시간이 지난 뒤 첫 횟수를 시작함
 const KN=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉'],KT=['','열','스물','서른','마흔','쉰'];
 const korNum=n=>n<10?KN[n]:KT[Math.floor(n/10)]+KN[n%10];
 function say(txt,cancel){try{if(!('speechSynthesis' in window)||!soundOn())return;if(cancel)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='ko-KR';u.rate=1.1;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
@@ -1228,7 +1229,7 @@ function timerLoop(){clearInterval(tick);tick=setInterval(()=>{if(!S.timer){clea
   const left=Math.ceil((S.timer.end-Date.now())/1000);
   if(left>0&&left<=3&&S.timer.lastTick!==left&&S.timer.kind!=='count'){S.timer.lastTick=left;beepTick()}
   if(S.timer.kind==='count'&&Date.now()>=S.timer.start){const t=S.timer;const cur=Math.min(t.total,Math.floor((Date.now()-t.start)/(t.tempo*1000))+1);if(cur>(t.n||0)){t.n=cur;say(korNum(cur),true)}}
-  if(S.timer.kind==='hold'||S.timer.kind==='count'){const pre=Math.ceil((S.timer.start-Date.now())/1000);if(pre>0&&S.timer.lastPre!==pre){S.timer.lastPre=pre;beepTick()}else if(pre<=0&&!S.timer.go){S.timer.go=1;beepEnd()}}
+  if(S.timer.kind==='hold'||S.timer.kind==='count'){const pre=Math.ceil((S.timer.start-Date.now())/1000);if(pre>0&&S.timer.lastPre!==pre){S.timer.lastPre=pre;if(pre<=3)beepTick()}else if(pre<=0&&!S.timer.go){S.timer.go=1;beepEnd()}}
   if(Date.now()>=S.timer.end){const t=S.timer;S.timer=null;clearInterval(tick);beepEnd();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
     if(t.kind==='hold'||t.kind==='count'){if(voice().on)setTimeout(()=>say('끝! 휴식하세요'),900);holdDone(t,t.total);return}
     if(voice().on)setTimeout(()=>say(t.label?`휴식 끝. ${t.label.replace(/^다음: /,'')}`:'휴식 끝'),1300);timerSave();toast('휴식 끝, 다음 세트!')}renderTimer()},200);renderTimer()}
@@ -1236,12 +1237,12 @@ function restAfter(ei){const en=S.session.entries[ei];let nx='';const rem=en.set
   if(rem>=0)nx=`${EX[en.ex]?.n||''} ${rem+1}세트`;else{const ne=S.session.entries.slice(ei+1).find(e=>e.sets.some(x=>!x.done))||S.session.entries.find(e=>e.sets.some(x=>!x.done));nx=ne?`다음: ${EX[ne.ex]?.n||''}`:'마지막 세트 완료!'}
   startTimer(en.target.rest||60,nx)}
 function holdStart(ei,si){const en=S.session.entries[ei],st=en.sets[si];const sec=Math.max(5,Math.min(600,+st.r||+en.target.max||30));const name=EX[en.ex]?.n||'';
-  pushCancel();S.timer={kind:'hold',end:Date.now()+(sec+3)*1000,start:Date.now()+3000,total:sec,ei,si,exName:name,label:`${name} ${si+1}세트`,lastTick:null};pushSchedule(sec+3);timerSave();timerLoop();render()}
+  pushCancel();S.timer={kind:'hold',end:Date.now()+(sec+LEAD)*1000,start:Date.now()+LEAD*1000,total:sec,ei,si,exName:name,label:`${name} ${si+1}세트`,lastTick:null};pushSchedule(sec+LEAD);timerSave();timerLoop();render()}
 // 버티기 종료(시간 다 됨 또는 '완료' 누름): 실제 버틴 초를 기록하고 세트 체크 → 휴식 타이머로
 function holdDone(t,secs){const en=S.session?.entries[t.ei];if(!en){renderTimer();return}const st=en.sets[t.si];if(st){st.r=String(Math.max(1,Math.round(secs)));st.done=true}
   toast(`${t.exName} ${Math.round(secs)}${t.kind==='count'?'회':'초'} 완료!`);saveDraft();restAfter(t.ei);render()}
 function countStart(ei,si){const en=S.session.entries[ei],st=en.sets[si];const n=Math.max(1,Math.min(50,Math.round(+st.r||+en.target.max||10)));const tempo=+voice().tempo||3;const name=EX[en.ex]?.n||'';
-  pushCancel();speechUnlock();S.timer={kind:'count',start:Date.now()+3000,end:Date.now()+3000+n*tempo*1000,total:n,tempo,n:0,ei,si,exName:name,label:`${name} ${si+1}세트${+st.w?` · ${fmtN(st.w)}kg`:''}`,lastTick:null};
+  pushCancel();speechUnlock();S.timer={kind:'count',start:Date.now()+LEAD*1000,end:Date.now()+LEAD*1000+n*tempo*1000,total:n,tempo,n:0,ei,si,exName:name,label:`${name} ${si+1}세트${+st.w?` · ${fmtN(st.w)}kg`:''}`,lastTick:null};
   say(`${name} ${n}회, 준비`,true);timerSave();timerLoop();render()}
 function renderTimer(){const t=S.timer,slot=$('#timerSlot');if(!t||S.tab!=='work'){slot.innerHTML='';slot._key=null;return}
   const cnt=t.kind==='count',hold=t.kind==='hold'||cnt,pre=hold?Math.ceil((t.start-Date.now())/1000):0;
