@@ -412,7 +412,7 @@ ol.cues{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 
 <script>
 "use strict";
-const APP_VER='2026.12.06-0741';
+const APP_VER='2026.12.06-0808';
 const SB_URL='https://xteryrewqvzqazcnybob.supabase.co';
 const SB_KEY='sb_publishable_S8R-CFdnR62VIY7x8t9vAA_lBdFPXNK';
 
@@ -1215,7 +1215,7 @@ function playAlert(){endWav=endWav||makeWav([[880,0,.22,.7],[880,.3,.22,.7],[132
   setSession('transient');let ok=false;try{if(alertEl){alertEl.src=endWav;alertEl.currentTime=0;const p=alertEl.play();ok=true;p&&p.catch(()=>webBeepEnd())}}catch(e){}if(!ok)webBeepEnd();setTimeout(()=>setSession('auto'),2000)}
 /* 음성: 횟수 불러주기 */
 const voice=()=>({on:false,tempo:3,...(lsGet('gn_voice')||{})});
-const LEAD=5; // 버튼을 누른 뒤 자세를 잡을 때까지 걸리는 시간(초). 이 시간이 지난 뒤 첫 횟수를 시작함
+const LEAD=7; // 버튼을 누른 뒤 자세를 잡을 때까지 걸리는 시간(초). 이 시간이 지난 뒤 첫 횟수를 시작함
 const KN=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉'],KT=['','열','스물','서른','마흔','쉰'];
 const korNum=n=>n<10?KN[n]:KT[Math.floor(n/10)]+KN[n%10];
 function say(txt,cancel){try{if(!('speechSynthesis' in window)||!soundOn())return;if(cancel)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='ko-KR';u.rate=1.1;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
