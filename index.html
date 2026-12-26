@@ -412,13 +412,14 @@ ol.cues{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 
 <script>
 "use strict";
-const APP_VER='2026.12.26-1233';
+const APP_VER='2026.12.26-0636';
 const SB_URL='https://xteryrewqvzqazcnybob.supabase.co';
 const SB_KEY='sb_publishable_S8R-CFdnR62VIY7x8t9vAA_lBdFPXNK';
 
 /* ---------- 운동 라이브러리 ----------
  k: load(무게) | bw(맨몸 횟수) | time(초) | assist(보조무게, 낮을수록 어려움)
  r: [남, 여] 초급 시작무게 = 체중 × 비율 (추정)   per: 덤벨 한 손 기준
+ side: 한쪽씩 하는 운동. 한 세트에 오른쪽·왼쪽을 각각 목표만큼 세고, 기록 횟수는 한쪽 기준
  img: 공개 도메인 운동 이미지 DB(free-exercise-db) 원본 이름 */
 const EX={
  leg_press:{n:'레그프레스',p:'하체',eq:'머신',inc:5,k:'load',r:[1.0,.6],alt:'goblet_squat',img:'Leg Press',c:['발은 어깨너비, 발판 중간 높이','엉덩이·허리가 등받이에서 뜨지 않는 깊이까지만 내리기','무릎은 발끝 방향으로, 안쪽으로 모이지 않게','밀 때 무릎을 끝까지 잠그지 않기'],w:'원판형은 썰매 무게가 기계마다 달라요. 원판 합계로 기록하세요.'},
@@ -433,9 +434,9 @@ const EX={
  hip_abd:{n:'힙 어브덕션',p:'하체',eq:'머신',inc:5,k:'load',r:[.5,.5],alt:'side_plank',img:'Thigh Abductor',c:['등을 등받이에 붙이기','천천히 벌리고 2초 버티기','모을 때도 천천히, 무게추가 부딪히지 않게'],w:'상체를 숙이거나 반동을 쓰면 무게 과다입니다.'},
  calf_raise:{n:'카프레이즈',p:'하체',eq:'머신',inc:5,k:'load',r:[.5,.35],alt:'calf_bw',img:'Standing Calf Raises',c:['뒤꿈치를 충분히 내려 스트레칭','끝까지 올라가 1초 멈추기','무릎은 펴진 상태 유지']},
  calf_bw:{n:'맨몸 카프레이즈',p:'하체',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Standing Calf Raises',c:['계단 끝에 앞꿈치로 서기','천천히 내리고 끝까지 올라가기']},
- step_up:{n:'스텝업',p:'하체',eq:'덤벨',inc:1,k:'load',per:1,r:[.08,.04],img:'Dumbbell Step Ups',c:['무릎 높이 박스','올라간 다리 힘으로만 올라가기','내려올 때 천천히'],w:'뒷다리로 바닥을 차고 올라가지 마세요.'},
- lunge:{n:'덤벨 런지',p:'하체',eq:'덤벨',inc:1,k:'load',per:1,r:[.1,.05],img:'Dumbbell Lunges',c:['보폭은 넉넉하게','앞무릎은 발끝 방향','뒷무릎이 바닥 가까이까지']},
- bss:{n:'불가리안 스플릿 스쿼트',p:'하체',eq:'덤벨',inc:1,k:'load',per:1,r:[.1,.05],img:'Split Squat with Dumbbells',c:['뒷발을 벤치에 올리기','앞다리에 체중 70%','상체 살짝 숙이면 엉덩이 자극 증가']},
+ step_up:{n:'스텝업',p:'하체',eq:'덤벨',inc:1,k:'load',side:1,per:1,r:[.08,.04],img:'Dumbbell Step Ups',c:['무릎 높이 박스','올라간 다리 힘으로만 올라가기','내려올 때 천천히'],w:'뒷다리로 바닥을 차고 올라가지 마세요.'},
+ lunge:{n:'덤벨 런지',p:'하체',eq:'덤벨',inc:1,k:'load',side:1,per:1,r:[.1,.05],img:'Dumbbell Lunges',c:['보폭은 넉넉하게','앞무릎은 발끝 방향','뒷무릎이 바닥 가까이까지']},
+ bss:{n:'불가리안 스플릿 스쿼트',p:'하체',eq:'덤벨',inc:1,k:'load',side:1,per:1,r:[.1,.05],img:'Split Squat with Dumbbells',c:['뒷발을 벤치에 올리기','앞다리에 체중 70%','상체 살짝 숙이면 엉덩이 자극 증가']},
  chest_press:{n:'체스트프레스 머신',p:'가슴',eq:'머신',inc:5,k:'load',r:[.45,.18],alt:'pushup',img:'Leverage Chest Press',c:['손잡이가 가슴 중간 높이가 되게 의자 조절','날개뼈를 모으고 가슴 펴기','팔꿈치는 몸통에서 45도'],w:'어깨가 앞으로 말리면 무게를 내리세요.'},
  bench:{n:'바벨 벤치프레스',p:'가슴',eq:'바벨',inc:2.5,k:'load',r:[.45,.2],alt:'db_bench',beg:'chest_press',img:'Barbell Bench Press',c:['날개뼈를 모아 벤치에 고정','바는 명치 근처로 내리기','발로 바닥을 밀며 전신 긴장'],w:'바 20kg 포함으로 기록. 무거운 세트는 보조자와.'},
  db_bench:{n:'덤벨 벤치프레스',p:'가슴',eq:'덤벨',inc:1,k:'load',per:1,r:[.15,.06],img:'Dumbbell Bench Press',c:['덤벨을 가슴 옆까지 내리기','팔꿈치 45도','위에서 덤벨끼리 부딪히지 않게']},
@@ -444,7 +445,7 @@ const EX={
  pushup:{n:'푸시업',p:'가슴',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Incline Push-Up',c:['초보는 벤치 짚고 인클라인으로','몸통 일직선','가슴이 손 사이로 내려가게']},
  lat_pull:{n:'랫풀다운',p:'등',eq:'머신',inc:5,k:'load',r:[.5,.28],alt:'db_row',img:'Wide-Grip Lat Pulldown',c:['허벅지 패드로 몸 고정','가슴을 들고 바를 쇄골 쪽으로','팔이 아니라 팔꿈치를 옆구리로 내린다는 느낌'],w:'몸을 뒤로 크게 젖히면 반동입니다.'},
  seated_row:{n:'시티드 로우',p:'등',eq:'머신',inc:5,k:'load',r:[.5,.28],alt:'db_row',img:'Seated Cable Rows',c:['가슴 세우고 허리 고정','배꼽 쪽으로 당기며 날개뼈 모으기','돌아갈 때 어깨가 앞으로 끌려가지 않게']},
- db_row:{n:'원암 덤벨 로우',p:'등',eq:'덤벨',inc:1,k:'load',per:1,r:[.2,.1],img:'One-Arm Dumbbell Row',c:['벤치에 한 손·한 무릎 지지','덤벨을 골반 쪽으로 당기기','몸통 회전 없이']},
+ db_row:{n:'원암 덤벨 로우',p:'등',eq:'덤벨',inc:1,k:'load',side:1,per:1,r:[.2,.1],img:'One-Arm Dumbbell Row',c:['벤치에 한 손·한 무릎 지지','덤벨을 골반 쪽으로 당기기','몸통 회전 없이']},
  assist_pullup:{n:'어시스트 풀업',p:'등',eq:'머신',inc:5,k:'assist',r:[.5,.65],alt:'db_row',img:'Assisted Pull-Up machine',imgNote:'사진은 맨몸 풀업. 당기는 경로는 같아요.',c:['보조무게가 클수록 쉬워요','무릎을 패드에 올리고 바를 어깨보다 넓게','가슴을 바 쪽으로 들어올리기','내려올 때 천천히']},
  pullup:{n:'풀업',p:'등',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Pullups',c:['어깨를 먼저 끌어내리고 당기기','턱이 바 위로','반동 없이']},
  back_ext:{n:'백 익스텐션',p:'등',eq:'맨몸',inc:0,k:'bw',r:[0,0],alt:'superman',img:'Back Extension',c:['골반을 패드 끝에 걸치기','몸이 일직선이 될 때까지만 올라오기','허리를 과하게 젖히지 않기']},
@@ -454,16 +455,16 @@ const EX={
  shoulder_press_m:{n:'숄더프레스 머신',p:'어깨',eq:'머신',inc:5,k:'load',r:[.3,.1],alt:'db_ohp',img:'Machine Shoulder Press',c:['손잡이가 어깨 높이가 되게 의자 조절','허리를 등받이에 붙이기','팔꿈치가 완전히 잠기기 직전까지']},
  db_ohp:{n:'덤벨 숄더프레스',p:'어깨',eq:'덤벨',inc:1,k:'load',per:1,r:[.12,.05],img:'Dumbbell Shoulder Press',c:['앉아서 등 기대기','덤벨을 귀 높이에서 머리 위로','허리 젖히지 않기']},
  lat_raise:{n:'사이드 레터럴 레이즈',p:'어깨',eq:'덤벨',inc:1,k:'load',per:1,r:[.06,.035],img:'Side Lateral Raise',c:['팔꿈치 살짝 굽히기','어깨 높이까지만 옆으로 들기','승모근이 올라가지 않게']},
- cable_er:{n:'케이블 외회전',p:'어깨',eq:'케이블',inc:1,k:'load',r:[.04,.03],alt:'db_er',img:'Cable External Rotation',c:['팔꿈치를 옆구리에 붙이고 90도','팔꿈치 고정한 채 바깥으로 돌리기','천천히 돌아오기'],w:'회전근 보강용. 무게 욕심 금지.'},
- db_er:{n:'사이드라잉 외회전',p:'어깨',eq:'덤벨',inc:.5,k:'load',r:[.03,.02],img:'Side Lying External Rotation',c:['옆으로 누워 위쪽 팔꿈치를 옆구리에','팔꿈치 고정하고 손을 천장 쪽으로']},
+ cable_er:{n:'케이블 외회전',p:'어깨',eq:'케이블',inc:1,k:'load',side:1,r:[.04,.03],alt:'db_er',img:'Cable External Rotation',c:['팔꿈치를 옆구리에 붙이고 90도','팔꿈치 고정한 채 바깥으로 돌리기','천천히 돌아오기'],w:'회전근 보강용. 무게 욕심 금지.'},
+ db_er:{n:'사이드라잉 외회전',p:'어깨',eq:'덤벨',inc:.5,k:'load',side:1,r:[.03,.02],img:'Side Lying External Rotation',c:['옆으로 누워 위쪽 팔꿈치를 옆구리에','팔꿈치 고정하고 손을 천장 쪽으로']},
  db_curl:{n:'덤벨 컬',p:'팔',eq:'덤벨',inc:1,k:'load',per:1,r:[.12,.05],img:'Dumbbell Bicep Curl',c:['팔꿈치 옆구리 고정','올릴 때 새끼손가락을 살짝 바깥으로','내릴 때 3초']},
  pushdown:{n:'케이블 푸시다운',p:'팔',eq:'케이블',inc:5,k:'load',r:[.25,.12],alt:'bench_dip',img:'Triceps Pushdown Rope',c:['팔꿈치 옆구리 고정','끝까지 펴서 1초','올라올 때 팔꿈치가 앞으로 나가지 않게']},
  bench_dip:{n:'벤치 딥스',p:'팔',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Bench Dips',c:['손은 엉덩이 바로 뒤','팔꿈치 90도까지만'],w:'어깨 앞쪽 통증이 있으면 제외하세요.'},
  rev_wrist:{n:'리버스 리스트컬',p:'팔',eq:'덤벨',inc:.5,k:'load',r:[.03,.02],img:'Reverse Wrist Curl',c:['손등이 위로, 전완을 허벅지에 올리기','손목만 위로 젖히기','라켓 스포츠 손목 보강용']},
  plank:{n:'플랭크',p:'코어',eq:'맨몸',inc:0,k:'time',r:[0,0],img:'Plank',c:['팔꿈치는 어깨 바로 아래','엉덩이가 처지거나 솟지 않게','배꼽을 당긴 상태로 호흡']},
- side_plank:{n:'사이드 플랭크',p:'코어',eq:'맨몸',inc:0,k:'time',r:[0,0],img:'Side Plank',c:['팔꿈치 어깨 아래','머리부터 발까지 일직선','양쪽 각각']},
+ side_plank:{n:'사이드 플랭크',p:'코어',eq:'맨몸',inc:0,k:'time',side:1,r:[0,0],img:'Side Plank',c:['팔꿈치 어깨 아래','머리부터 발까지 일직선','양쪽 각각']},
  dead_bug:{n:'데드버그',p:'코어',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Dead Bug',c:['허리를 바닥에 붙인 채','반대 팔·다리를 천천히 뻗기','양쪽 번갈아 1회']},
- pallof:{n:'팔로프 프레스',p:'코어',eq:'케이블',inc:5,k:'load',r:[.1,.09],alt:'dead_bug',img:'Pallof Press',c:['케이블 옆에 서서 손잡이를 가슴 앞에','몸이 돌아가지 않게 버티며 앞으로 밀기','2초 멈추고 돌아오기, 양쪽']},
+ pallof:{n:'팔로프 프레스',p:'코어',eq:'케이블',inc:5,k:'load',side:1,r:[.1,.09],alt:'dead_bug',img:'Pallof Press',c:['케이블 옆에 서서 손잡이를 가슴 앞에','몸이 돌아가지 않게 버티며 앞으로 밀기','2초 멈추고 돌아오기, 양쪽']},
  hanging_knee:{n:'행잉 니레이즈',p:'코어',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Hanging Knee Raise',imgNote:'사진은 다리를 편 레그레이즈. 초보는 무릎을 굽혀서.',c:['바에 매달려 반동 없이','무릎을 가슴 쪽으로','천천히 내리기']},
  ankle_abc:{n:'발목 알파벳',p:'재활',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Ankle Circles',rehab:1,c:['의자에 앉아 다친 발을 띄우기','엄지발가락으로 허공에 ㄱ~ㅎ 또는 A~Z 쓰기','무릎·다리는 고정, 발목만 움직이기'],w:'급성기(붓기·열감)에는 통증 없는 범위에서만.'},
  band_ev:{n:'밴드 발목 외번',p:'재활',eq:'밴드',inc:0,k:'bw',r:[0,0],noimg:1,img:'resistance band ankle eversion',rehab:1,c:['앉아서 밴드를 발 바깥쪽에 걸고 반대편 고정','뒤꿈치는 바닥에 대고 발을 바깥쪽으로 밀기','천천히 3초 돌아오기'],w:'발목 외측 인대(ATFL) 재활의 핵심. 통증 2/10 이하로.'},
@@ -472,10 +473,10 @@ const EX={
  sl_balance:{n:'한발 서기',p:'재활',eq:'맨몸',inc:0,k:'time',r:[0,0],noimg:1,img:'single leg balance',rehab:1,c:['벽이나 의자 옆에서 다친 발로 서기','무릎 살짝 굽히고 골반 수평','쉬우면 눈 감기, 팔 움직이기로 난이도 올리기']},
  sl_balance_foam:{n:'쿠션 위 한발 서기',p:'재활',eq:'맨몸',inc:0,k:'time',r:[0,0],img:'Balance Board',imgNote:'사진은 밸런스 보드. 쿠션·보수·접은 수건도 같아요.',rehab:1,c:['쿠션·보수·밸런스패드 위에서 한발 서기','발목이 흔들려도 무릎·골반으로 버티기','30초 쉽게 되면 공 주고받기 추가']},
  heel_raise_ecc:{n:'편심 카프레이즈',p:'재활',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Standing Calf Raises',imgNote:'사진은 기본 카프레이즈. 양발로 올라가고 다친 발 하나로 3초간 내려와요.',rehab:1,c:['양발로 뒤꿈치 들어 올리기','다친 발 하나로만 3초 동안 천천히 내리기','발목이 바깥으로 꺾이지 않게 엄지발가락 쪽에 체중']},
- sl_calf:{n:'한발 카프레이즈',p:'재활',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Standing Calf Raises',imgNote:'사진은 양발 버전. 한 발로 해요.',rehab:1,c:['벽 짚고 한 발로 서기','끝까지 올라가 1초 멈추기','양쪽 회수 차이를 기록해서 비교']},
+ sl_calf:{n:'한발 카프레이즈',p:'재활',eq:'맨몸',inc:0,k:'bw',side:1,r:[0,0],img:'Standing Calf Raises',imgNote:'사진은 양발 버전. 한 발로 해요.',rehab:1,c:['벽 짚고 한 발로 서기','끝까지 올라가 1초 멈추기','양쪽 회수 차이를 기록해서 비교']},
  towel_scrunch:{n:'수건 발가락 당기기',p:'재활',eq:'맨몸',inc:0,k:'bw',r:[0,0],noimg:1,img:'towel scrunch',rehab:1,c:['앉아서 바닥에 수건 펴기','발가락으로 수건을 움켜 끌어오기','발바닥 아치 근육 강화']},
  star_excursion:{n:'스타 익스커션 (Y 밸런스)',p:'재활',eq:'맨몸',inc:0,k:'bw',r:[0,0],noimg:1,img:'star excursion balance',rehab:1,c:['다친 발로 서고 반대 발로 앞·옆·뒤 방향 바닥 찍기','서 있는 무릎은 발끝 방향','멀리 찍을수록 어려움, 회수는 방향 3개가 1회']},
- sl_hop:{n:'한발 제자리 홉',p:'재활',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Single-Leg Hop Progression',rehab:1,c:['한발로 작게 제자리 뛰기','착지는 앞꿈치로 부드럽게','통증 없이 한발 카프레이즈 20회가 될 때 시작'],w:'재활 후기 단계. 붓기·통증이 남아 있으면 하지 마세요.'},
+ sl_hop:{n:'한발 제자리 홉',p:'재활',eq:'맨몸',inc:0,k:'bw',side:1,r:[0,0],img:'Single-Leg Hop Progression',rehab:1,c:['한발로 작게 제자리 뛰기','착지는 앞꿈치로 부드럽게','통증 없이 한발 카프레이즈 20회가 될 때 시작'],w:'재활 후기 단계. 붓기·통증이 남아 있으면 하지 마세요.'},
  lat_hop:{n:'좌우 라인 홉',p:'재활',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Lateral Cone Hops',rehab:1,c:['바닥 선을 두고 양발로 좌우 뛰기','익숙해지면 한발로','착지 때 발목이 바깥으로 꺾이지 않게'],w:'재활 후기 단계, 코트 복귀 전 점검용.'},
  box_jump:{n:'박스 점프',p:'운동능력',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Front Box Jump',pw:1,c:['무릎 높이 이하 박스부터','팔을 크게 휘둘러 뛰어오르기','박스 위에 조용히 착지, 내려올 땐 걸어서'],w:'높이 욕심 금지. 착지가 소리 나면 낮추세요.'},
  broad_jump:{n:'제자리 멀리뛰기',p:'운동능력',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Standing Long Jump',pw:1,c:['엉덩이를 뒤로 빼며 반동','팔과 함께 앞으로 폭발적으로','무릎 굽혀 2초 버티며 착지']},
@@ -490,9 +491,9 @@ const EX={
  plyo_pushup:{n:'플라이오 푸시업',p:'운동능력',eq:'맨몸',inc:0,k:'bw',r:[0,0],img:'Plyo Push-up',pw:1,adv:1,c:['푸시업 내려갔다가 폭발적으로 밀어 손 떼기','부드럽게 착지','초보는 벤치 짚고 인클라인으로']},
  kb_swing:{n:'케틀벨 스윙',p:'운동능력',eq:'케틀벨',inc:2,k:'load',r:[.2,.12],img:'One-Arm Kettlebell Swings',imgNote:'사진은 한 손 버전. 처음엔 두 손으로.',c:['엉덩이를 뒤로 접었다 강하게 펴기','팔이 아니라 엉덩이 힘으로 가슴 높이까지','허리는 끝까지 곧게']},
  trap_dl:{n:'트랩바 데드리프트',p:'운동능력',eq:'바벨',inc:5,k:'load',r:[.8,.5],img:'Trap Bar Deadlift',c:['바 가운데 서서 손잡이 잡기','가슴 들고 바닥을 밀어내듯 일어나기','점프 파워의 기초 근력'],w:'트랩바 무게 포함(보통 20~25kg)으로 기록.'},
- sl_rdl:{n:'싱글레그 RDL',p:'운동능력',eq:'덤벨',inc:1,k:'load',per:1,r:[.1,.05],img:'Kettlebell One-Legged Deadlift',c:['한발로 서서 상체 숙이며 뒷다리 뒤로','골반이 돌아가지 않게 수평','햄스트링·발목 안정성 동시 강화']},
+ sl_rdl:{n:'싱글레그 RDL',p:'운동능력',eq:'덤벨',inc:1,k:'load',side:1,per:1,r:[.1,.05],img:'Kettlebell One-Legged Deadlift',c:['한발로 서서 상체 숙이며 뒷다리 뒤로','골반이 돌아가지 않게 수평','햄스트링·발목 안정성 동시 강화']},
  nordic:{n:'노르딕 햄스트링 컬',p:'운동능력',eq:'맨몸',inc:0,k:'bw',reps:[3,6],r:[0,0],img:'Natural Glute Ham Raise',c:['무릎 꿇고 발목을 파트너나 기구에 고정','몸을 일직선으로 천천히 앞으로 버티며 내려가기','손으로 받고 밀어서 복귀'],w:'햄스트링 부상 예방 효과가 큼. 처음엔 3~5회.'},
- copenhagen:{n:'코펜하겐 플랭크',p:'운동능력',eq:'맨몸',inc:0,k:'time',r:[0,0],noimg:1,img:'copenhagen plank',c:['옆으로 누워 위쪽 다리를 벤치에 올리기','아래 다리는 들고 사이드 플랭크','초보는 무릎을 벤치에']},
+ copenhagen:{n:'코펜하겐 플랭크',p:'운동능력',eq:'맨몸',inc:0,k:'time',side:1,r:[0,0],noimg:1,img:'copenhagen plank',c:['옆으로 누워 위쪽 다리를 벤치에 올리기','아래 다리는 들고 사이드 플랭크','초보는 무릎을 벤치에']},
  defense_slide:{n:'수비 슬라이드',p:'운동능력',eq:'맨몸',inc:0,k:'time',r:[0,0],noimg:1,img:'basketball defensive slide',c:['낮은 자세, 발은 어깨보다 넓게','발이 붙거나 교차하지 않게 옆으로','5m 왕복 반복']},
  pro_agility:{n:'5-10-5 셔틀',p:'운동능력',eq:'맨몸',inc:0,k:'bw',reps:[4,6],r:[0,0],img:'Single-Cone Sprint Drill',imgNote:'사진은 콘 스프린트 드릴. 5야드-10야드-5야드로 방향 전환해요.',c:['가운데서 출발해 5m 오른쪽','10m 왼쪽 끝까지','다시 5m 돌아오기, 방향 전환 때 낮게'],w:'발목 재활 중이면 하지 마세요.'},
  sprint_10:{n:'10m 스프린트',p:'운동능력',eq:'맨몸',inc:0,k:'bw',reps:[4,6],r:[0,0],img:'Wind Sprints',c:['상체를 앞으로 기울여 출발','첫 3걸음 짧고 강하게','전력 후 걸어서 완전 회복']},
@@ -509,7 +510,7 @@ const EX={
  lying_leg_curl:{n:'라잉 레그컬',p:'하체',eq:'머신',inc:5,k:'load',r:[.25,.2],fig:'lying_curl',noimg:1,img:'Lying Leg Curls',c:['엎드려 무릎을 패드 끝에 맞추기','골반이 들리지 않게','올린 뒤 1초, 내릴 때 3초']},
  hip_add:{n:'힙 어덕션 머신',p:'하체',eq:'머신',inc:5,k:'load',r:[.45,.4],fig:'adduct',noimg:1,img:'Thigh Adductor',c:['등 기대고 다리 벌린 자세에서 시작','허벅지 안쪽으로 모으기','천천히 돌아가기']},
  seated_calf:{n:'시티드 카프레이즈',p:'하체',eq:'머신',inc:5,k:'load',r:[.4,.3],fig:'seated_calf',noimg:1,img:'Seated Calf Raise',c:['무릎 위 패드 고정','뒤꿈치 충분히 내렸다가 끝까지 올리기','가자미근(종아리 아래) 강화']},
- cable_kickback:{n:'케이블 킥백',p:'하체',eq:'케이블',inc:5,k:'load',r:[.1,.08],fig:'kickback',noimg:1,img:'Glute Kickback',c:['발목에 스트랩 걸기','상체 살짝 숙이고 다리를 뒤로 차기','허리 꺾지 말고 엉덩이로']},
+ cable_kickback:{n:'케이블 킥백',p:'하체',eq:'케이블',inc:5,k:'load',side:1,r:[.1,.08],fig:'kickback',noimg:1,img:'Glute Kickback',c:['발목에 스트랩 걸기','상체 살짝 숙이고 다리를 뒤로 차기','허리 꺾지 말고 엉덩이로']},
  incline_bench:{n:'인클라인 바벨 벤치프레스',p:'가슴',eq:'바벨',inc:5,k:'load',r:[.38,.16],fig:'incline',noimg:1,img:'Barbell Incline Bench Press',c:['벤치 30도','바를 쇄골 아래로 내리기','날개뼈 모은 채 밀기']},
  decline_bench:{n:'디클라인 벤치프레스',p:'가슴',eq:'바벨',inc:5,k:'load',r:[.45,.2],fig:'decline',noimg:1,img:'Decline Barbell Bench Press',c:['다리를 고정하고 눕기','바를 가슴 아래쪽으로','아랫가슴 자극']},
  smith_bench:{n:'스미스 벤치프레스',p:'가슴',eq:'머신',inc:5,k:'load',r:[.45,.2],fig:'bench',noimg:1,img:'Smith Machine Bench Press',c:['바가 가슴 중간에 오게 벤치 위치','날개뼈 모으기','안전 걸쇠 높이 먼저 맞추기']},
@@ -525,7 +526,7 @@ const EX={
  shrug:{n:'덤벨 슈러그',p:'등',eq:'덤벨',inc:2,k:'load',per:1,r:[.3,.15],fig:'shrug',noimg:1,img:'Dumbbell Shrug',c:['팔은 편 채로 어깨만 귀 쪽으로','위에서 1초','돌리지 말고 위아래로만']},
  bb_ohp:{n:'바벨 오버헤드 프레스',p:'어깨',eq:'바벨',inc:5,k:'load',r:[.3,.14],fig:'bb_ohp',noimg:1,img:'Standing Military Press',c:['바를 쇄골 위에서 시작','엉덩이·복근 조이고 머리 위로','머리를 살짝 빼서 바 경로 확보'],w:'팔을 위로 들 때 어깨 통증이 있으면 머신이나 랜드마인 프레스로.'},
  arnold:{n:'아놀드 프레스',p:'어깨',eq:'덤벨',inc:2,k:'load',per:1,r:[.1,.05],fig:'ohp',noimg:1,img:'Arnold Dumbbell Press',c:['손바닥이 나를 향한 채 시작','올리며 손목을 바깥으로 돌리기','내릴 때 반대로']},
- cable_lat:{n:'케이블 레터럴 레이즈',p:'어깨',eq:'케이블',inc:5,k:'load',r:[.05,.03],fig:'lat_raise',noimg:1,img:'Cable Seated Lateral Raise',c:['케이블 반대편 손으로 잡기','어깨 높이까지 옆으로','내릴 때 천천히']},
+ cable_lat:{n:'케이블 레터럴 레이즈',p:'어깨',eq:'케이블',inc:5,k:'load',side:1,r:[.05,.03],fig:'lat_raise',noimg:1,img:'Cable Seated Lateral Raise',c:['케이블 반대편 손으로 잡기','어깨 높이까지 옆으로','내릴 때 천천히']},
  upright_row:{n:'업라이트 로우',p:'어깨',eq:'바벨',inc:5,k:'load',r:[.2,.1],fig:'upright_row',noimg:1,img:'Upright Barbell Row',c:['손은 어깨너비','팔꿈치를 위로, 가슴 높이까지만','손목보다 팔꿈치가 높게'],w:'어깨가 끼는 느낌이 있으면 빼세요.'},
  front_raise:{n:'프론트 레이즈',p:'어깨',eq:'덤벨',inc:2,k:'load',per:1,r:[.06,.035],fig:'front_raise',noimg:1,img:'Front Dumbbell Raise',c:['팔꿈치 살짝 굽히기','어깨 높이까지 앞으로','몸 반동 없이']},
  rear_delt_m:{n:'리어 델트 머신',p:'어깨',eq:'머신',inc:5,k:'load',r:[.15,.08],fig:'band_apart',noimg:1,img:'Reverse Machine Flyes',c:['펙덱에 거꾸로 앉아 가슴을 패드에','팔을 옆으로 벌리기','날개뼈를 너무 모으지 않기']},
@@ -1127,7 +1128,7 @@ function vSession(){
   if(d?.warmup)h+=`<label class="card" style="flex-direction:row;align-items:center"><input type="checkbox" id="warmChk" data-chk="warm" ${s.warm?'checked':''}><span><b>워밍업</b> · ${esc(d.warmup)}</span></label>`;
   s.entries.forEach((en,ei)=>{const e=EX[en.ex]||{n:en.ex,k:'load'};const allDone=en.sets.length&&en.sets.every(x=>x.done);
     const wl=e.k==='assist'?'보조kg':e.per?'kg·한손':'kg',rl=e.k==='time'?'초':'회';
-    h+=`<section class="ex ${allDone?'done':''}"><div class="exhead"><span class="thumb tfig">${figSvg(en.ex)}</span><div><h3>${esc(e.n)}</h3><div class="small muted">목표 ${esc(targetText({ex:en.ex,sets:en.sets.length,min:en.target.min,max:en.target.max,weight:en.target.weight}))}${en.added?' · 추가한 운동':''}${en.orig&&en.orig!==en.ex?` · ${esc(EX[en.orig]?.n||'')} 대체`:''}</div>
+    h+=`<section class="ex ${allDone?'done':''}"><div class="exhead"><span class="thumb tfig">${figSvg(en.ex)}</span><div><h3>${esc(e.n)}</h3><div class="small muted">목표 ${esc(targetText({ex:en.ex,sets:en.sets.length,min:en.target.min,max:en.target.max,weight:en.target.weight}))}${e.side?' · <span style="white-space:nowrap">양쪽 각각</span>':''}${en.added?' · 추가한 운동':''}${en.orig&&en.orig!==en.ex?` · ${esc(EX[en.orig]?.n||'')} 대체`:''}</div>
       <div class="rest-adj"><span class="small muted">휴식</span><button class="btn sm ghost" data-act="restAdj" data-e="${ei}" data-d="-15" aria-label="휴식 15초 줄이기">−15</button><b class="num">${en.target.rest}초</b><button class="btn sm ghost" data-act="restAdj" data-e="${ei}" data-d="15" aria-label="휴식 15초 늘리기">+15</button></div></div>
       <div class="col-btns"><button class="btn sm" data-act="howto" data-ex="${en.ex}">사용법</button><button class="btn sm ghost" data-act="pickOpen" data-mode="swap" data-e="${ei}">바꾸기</button></div></div><div class="sets">`;
     const vOn=voice().on&&e.k!=='time';
@@ -1188,7 +1189,7 @@ async function pushEnable(){
 async function pushDisable(){try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
   if(sub){await api('gn_push_unsubscribe',{p_token:S.token,p_endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}}catch(e){}lsSet('gn_push',false);toast('백그라운드 알림을 껐어요')}
 let pushT;
-function pushSchedule(sec,title,body){if(!pushOn()||!soundOn()||!S.token)return;const t=S.timer;if(!title&&t?.kind==='hold'){title=`${t.exName||'운동'} 끝!`;body=`${t.total}초 완료 💪 이제 휴식하세요`}
+function pushSchedule(sec,title,body){if(!pushOn()||!soundOn()||!S.token)return;const t=S.timer;if(!title&&t?.kind==='hold'){title=`${t.exName||'운동'} ${t.side===1?'오른쪽 ':''}끝!`;body=t.side===1?'앱을 열면 왼쪽을 이어서 셀게요':`${t.total}초 완료 💪 이제 휴식하세요`}
   clearTimeout(pushT);pushT=setTimeout(()=>{api('gn_push_schedule',{p_token:S.token,p_sec:Math.max(3,Math.round(sec)),...(title?{p_title:title,p_body:body||''}:{})}).catch(()=>{})},300)}
 function pushCancel(){clearTimeout(pushT);if(!pushOn()||!S.token)return;api('gn_push_cancel',{p_token:S.token}).catch(()=>{})}
 function pushCard(){if(!pushSupported()&&!isStandalone())return'';const on=pushOn();
@@ -1224,7 +1225,7 @@ function speechUnlock(){try{if(window.speechSynthesis&&!speechUnlock.ok){const u
 function beepEnd(){playAlert()}
 function webBeepEnd(){if(!soundOn()||!actx)return;try{if(actx.state==='suspended')actx.resume();const t=actx.currentTime;tone(880,t,.22,.55);tone(880,t+.3,.22,.55);tone(1320,t+.6,.45,.6)}catch(e){}}
 function startTimer(sec,label,resume){S.timer=resume||{end:Date.now()+sec*1000,total:sec,label:label||'',lastTick:null};if(!resume)pushSchedule(sec);timerSave();timerLoop()}
-function timerSave(){if(S.session){S.session.timer=S.timer?{end:S.timer.end,total:S.timer.total,label:S.timer.label,kind:S.timer.kind,ei:S.timer.ei,si:S.timer.si,exName:S.timer.exName,start:S.timer.start,tempo:S.timer.tempo,n:S.timer.n}:null;saveDraft()}}
+function timerSave(){if(S.session){S.session.timer=S.timer?{end:S.timer.end,total:S.timer.total,label:S.timer.label,kind:S.timer.kind,ei:S.timer.ei,si:S.timer.si,exName:S.timer.exName,side:S.timer.side,r1:S.timer.r1,start:S.timer.start,tempo:S.timer.tempo,n:S.timer.n}:null;saveDraft()}}
 function timerLoop(){clearInterval(tick);tick=setInterval(()=>{if(!S.timer){clearInterval(tick);return}
   const late=Date.now()-S.timer.end;if(late>1500){const t=S.timer;S.timer=null;clearInterval(tick);if(t.kind==='hold'||t.kind==='count'){holdDone(t,t.total);return}timerSave();renderTimer();return} // 백그라운드에서 돌아온 경우: 푸시가 이미 울렸으니 조용히 정리
   const left=Math.ceil((S.timer.end-Date.now())/1000);
@@ -1232,31 +1233,40 @@ function timerLoop(){clearInterval(tick);tick=setInterval(()=>{if(!S.timer){clea
   if(S.timer.kind==='count'&&Date.now()>=S.timer.start){const t=S.timer;const cur=Math.min(t.total,Math.floor((Date.now()-t.start)/(t.tempo*1000))+1);if(cur>(t.n||0)){t.n=cur;say(korNum(cur),true)}}
   if(S.timer.kind==='hold'||S.timer.kind==='count'){const pre=Math.ceil((S.timer.start-Date.now())/1000);if(pre>0&&S.timer.lastPre!==pre){S.timer.lastPre=pre;if(pre<=3)beepTick()}else if(pre<=0&&!S.timer.go){S.timer.go=1;beepEnd()}}
   if(Date.now()>=S.timer.end){const t=S.timer;S.timer=null;clearInterval(tick);beepEnd();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
-    if(t.kind==='hold'||t.kind==='count'){if(voice().on)setTimeout(()=>say('끝! 휴식하세요'),900);holdDone(t,t.total);return}
+    if(t.kind==='hold'||t.kind==='count'){if(voice().on&&t.side!==1)setTimeout(()=>say('끝! 휴식하세요'),900);holdDone(t,t.total);return}
     if(voice().on)setTimeout(()=>say(t.label?`휴식 끝. ${t.label.replace(/^다음: /,'')}`:'휴식 끝'),1300);timerSave();toast('휴식 끝, 다음 세트!')}renderTimer()},200);renderTimer()}
 function restAfter(ei){const en=S.session.entries[ei];let nx='';const rem=en.sets.findIndex(x=>!x.done);
   if(rem>=0)nx=`${EX[en.ex]?.n||''} ${rem+1}세트`;else{const ne=S.session.entries.slice(ei+1).find(e=>e.sets.some(x=>!x.done))||S.session.entries.find(e=>e.sets.some(x=>!x.done));nx=ne?`다음: ${EX[ne.ex]?.n||''}`:'마지막 세트 완료!'}
   startTimer(en.target.rest||60,nx)}
 function holdStart(ei,si){const en=S.session.entries[ei],st=en.sets[si];const sec=Math.max(5,Math.min(600,+st.r||+en.target.max||30));const name=EX[en.ex]?.n||'';
-  pushCancel();S.timer={kind:'hold',end:Date.now()+(sec+LEAD)*1000,start:Date.now()+LEAD*1000,total:sec,ei,si,exName:name,label:`${name} ${si+1}세트`,lastTick:null};pushSchedule(sec+LEAD);timerSave();timerLoop();render()}
+  pushCancel();S.timer={kind:'hold',end:Date.now()+(sec+LEAD)*1000,start:Date.now()+LEAD*1000,total:sec,ei,si,side:EX[en.ex]?.side?1:0,exName:name,label:`${name} ${si+1}세트`,lastTick:null};pushSchedule(sec+LEAD);timerSave();timerLoop();render()}
 // 버티기 종료(시간 다 됨 또는 '완료' 누름): 실제 버틴 초를 기록하고 세트 체크 → 휴식 타이머로
-function holdDone(t,secs){const en=S.session?.entries[t.ei];if(!en){renderTimer();return}const st=en.sets[t.si];if(st){st.r=String(Math.max(1,Math.round(secs)));st.done=true}
+function holdDone(t,secs){const en=S.session?.entries[t.ei];if(!en){renderTimer();return}
+  if(t.side===1){secondSide(t,secs);return}if(t.side===2)secs=Math.min(secs,t.r1); // 양쪽이 다르면 적게 한 쪽을 기록
+  const st=en.sets[t.si];if(st){st.r=String(Math.max(1,Math.round(secs)));st.done=true}
   toast(`${t.exName} ${Math.round(secs)}${t.kind==='count'?'회':'초'} 완료!`);saveDraft();restAfter(t.ei);render()}
+// 한쪽씩 하는 운동: 오른쪽이 끝나면 준비 시간을 다시 주고 왼쪽을 처음부터 셈
+const SIDE=['','오른쪽','왼쪽'],sideOf=t=>t.side?SIDE[t.side]+' ':'';
+function secondSide(t,r1){const start=Date.now()+LEAD*1000,dur=t.total*(t.kind==='count'?t.tempo:1);
+  S.timer={...t,side:2,r1,start,end:start+dur*1000,n:0,lastTick:null,lastPre:null,go:0};
+  if(voice().on){const T=S.timer;setTimeout(()=>{if(S.timer===T)say('오른쪽 끝. 이제 왼쪽, 준비',true)},900)}
+  if(t.kind==='hold')pushSchedule(LEAD+dur);timerSave();timerLoop()}
 function countStart(ei,si){const en=S.session.entries[ei],st=en.sets[si];const n=Math.max(1,Math.min(50,Math.round(+st.r||+en.target.max||10)));const tempo=+voice().tempo||3;const name=EX[en.ex]?.n||'';
-  pushCancel();speechUnlock();S.timer={kind:'count',start:Date.now()+LEAD*1000,end:Date.now()+LEAD*1000+n*tempo*1000,total:n,tempo,n:0,ei,si,exName:name,label:`${name} ${si+1}세트${+st.w?` · ${fmtN(st.w)}kg`:''}`,lastTick:null};
-  say(`${name} ${n}회, 준비`,true);timerSave();timerLoop();render()}
+  pushCancel();speechUnlock();S.timer={kind:'count',start:Date.now()+LEAD*1000,end:Date.now()+LEAD*1000+n*tempo*1000,total:n,tempo,n:0,ei,si,side:EX[en.ex]?.side?1:0,exName:name,label:`${name} ${si+1}세트${+st.w?` · ${fmtN(st.w)}kg`:''}`,lastTick:null};
+  say(`${name} ${S.timer.side?SIDE[1]+' ':''}${n}회, 준비`,true);timerSave();timerLoop();render()}
 function renderTimer(){const t=S.timer,slot=$('#timerSlot');if(!t||S.tab!=='work'){slot.innerHTML='';slot._key=null;return}
   const cnt=t.kind==='count',hold=t.kind==='hold'||cnt,pre=hold?Math.ceil((t.start-Date.now())/1000):0;
   const ms=Math.max(0,t.end-Date.now()),left=Math.ceil(ms/1000),tot=Math.max(1,t.total||left),p=hold&&pre>0?1:Math.min(1,ms/1000/tot),R=26,C=2*Math.PI*R;
   const numTxt=hold&&pre>0?String(pre):cnt?`${t.n||0}<small>/${t.total}</small>`:`${Math.floor(left/60)}:${pad(left%60)}`;
-  const key=(t.label||'')+'|'+soundOn()+'|'+(hold?(pre>0?'pre':'go'):'rest'),el=slot.firstElementChild;
+  const key=(t.label||'')+sideOf(t)+'|'+soundOn()+'|'+(hold?(pre>0?'pre':'go'):'rest'),el=slot.firstElementChild;
   if(el&&slot._key===key){el.querySelector('.tm-num').innerHTML=numTxt;el.querySelector('.fg').setAttribute('stroke-dashoffset',(C*(1-p)).toFixed(1));el.classList.toggle('urgent',left<=3);return}
   slot._key=key;const urgent=left<=3?' urgent':'';
+  const toL=t.side===1&&pre<=0; // 오른쪽을 세는 중이면 '완료' 대신 왼쪽으로 넘어가는 버튼
   if(hold){slot.innerHTML=`<div class="timer hold${urgent}" role="timer" aria-live="off">
     <div class="tm-ring"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="${R}" class="bg"/><circle cx="30" cy="30" r="${R}" class="fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}"/></svg><span class="tm-num num">${numTxt}</span></div>
-    <div class="tm-mid"><div class="tm-lbl">${pre>0?'준비':cnt?`🗣 횟수 세는 중 · ${t.tempo}초 템포`:'버티는 중 🔥'}</div><div class="tm-next">${esc(t.label)} · 목표 ${t.total}${cnt?'회':'초'}</div>
+    <div class="tm-mid"><div class="tm-lbl">${pre>0?sideOf(t)+'준비':cnt?`🗣 ${sideOf(t)||'횟수 '}세는 중 · ${t.tempo}초 템포`:sideOf(t)+'버티는 중 🔥'}</div><div class="tm-next">${esc(t.label)} · 목표 ${t.total}${cnt?'회':'초'}</div>
       <div class="tm-btns"><button data-act="holdCancel">취소</button><button data-act="tsnd" aria-label="알림음 ${soundOn()?'끄기':'켜기'}">${soundOn()?'🔔':'🔕'}</button></div></div>
-    <button class="tm-skip" data-act="holdStop" aria-label="지금까지 기록하고 완료">완료<br><span>✓</span></button></div>`;return}
+    <button class="tm-skip" data-act="holdStop" aria-label="${toL?'오른쪽을 끝내고 왼쪽 시작':'지금까지 기록하고 완료'}">${toL?'왼쪽<br>으로':'완료'}<br><span>${toL?'›':'✓'}</span></button></div>`;return}
   const html=`<div class="timer${urgent}" role="timer" aria-live="off">
     <div class="tm-ring"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="${R}" class="bg"/><circle cx="30" cy="30" r="${R}" class="fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}"/></svg><span class="tm-num num">${Math.floor(left/60)}:${pad(left%60)}</span></div>
     <div class="tm-mid"><div class="tm-lbl">휴식 중</div><div class="tm-next">${t.label?esc(t.label):'다음 세트 준비'}</div>
@@ -1520,7 +1530,7 @@ async function onClick(ev){
    case'exDel':S.session.entries.splice(+a.dataset.e,1);saveDraft();break;
    case'tskip':S.timer=null;timerSave();pushCancel();renderTimer();return;
    case'holdGo':holdStart(+a.dataset.e,+a.dataset.s);return;
-   case'holdStop':{const t=S.timer;if(!t||!['hold','count'].includes(t.kind))return;S.timer=null;clearInterval(tick);pushCancel();const v=t.kind==='count'?(t.n||0):Math.max(0,(Date.now()-t.start)/1000);if(v<1){timerSave();renderTimer();toast('시작 전이라 기록하지 않았어요');return}holdDone(t,Math.min(t.total,v));return}
+   case'holdStop':{const t=S.timer;if(!t||!['hold','count'].includes(t.kind))return;S.timer=null;clearInterval(tick);pushCancel();const v=t.kind==='count'?(t.n||0):Math.max(0,(Date.now()-t.start)/1000);if(v<1&&t.side===2){holdDone(t,t.r1);return}if(v<1){timerSave();renderTimer();toast('시작 전이라 기록하지 않았어요');return}holdDone(t,Math.min(t.total,v));return}
    case'countGo':countStart(+a.dataset.e,+a.dataset.s);return;
    case'voiceToggle':{const vo=voice();vo.on=!vo.on;lsSet('gn_voice',vo);if(vo.on){speechUnlock();say('횟수 불러주기를 켰어요',true)}break}
    case'voiceTempo':{const vo=voice();const ts=[2,2.5,3,4];vo.tempo=ts[(ts.indexOf(+vo.tempo)+1)%ts.length];lsSet('gn_voice',vo);break}
